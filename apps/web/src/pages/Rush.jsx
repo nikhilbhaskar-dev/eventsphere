@@ -32,7 +32,7 @@ function StartButton({ label }) {
 export function Rush() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
-      <h1 className="text-5xl tracking-tight sm:text-6xl">1,000 buyers, 100 seats</h1>
+      <h1 className="text-5xl tracking-tight sm:text-6xl">A crowd wants 100 seats</h1>
       <p className="mb-8 mt-5 max-w-prose text-lg">
         Start a rush and watch simulated buyers fight for the same seats. They click twice, pay late and change their minds. At the end, the database is checked: was any seat sold twice?
       </p>
@@ -78,7 +78,7 @@ export function RushRun() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
-      <h1 className="mb-6 text-4xl tracking-tight">1,000 buyers, 100 seats</h1>
+      <h1 className="mb-6 text-4xl tracking-tight">{c.buyers ? `${c.buyers.toLocaleString('en-IN')} buyers, 100 seats` : 'A crowd wants 100 seats'}</h1>
       {run.result && <Verdict result={run.result} />}
       {run.status === 'failed' && <p role="alert" className="mb-8 rounded-md border border-alert px-4 py-3 text-alert">This run stopped before it finished, so there is no result.</p>}
       <div className="grid gap-10 md:grid-cols-[3fr_2fr]">

@@ -17,7 +17,7 @@ export function Home() {
           <div>
             <h1 className="text-5xl leading-[0.95] tracking-tight sm:text-7xl">Every seat sold once.</h1>
             <p className="mt-5 max-w-md text-lg">Pick your exact seat from a live map. If you get it, nobody else can.</p>
-            <p className="mt-5"><Link to="/rush" className="font-semibold underline">Watch 1,000 buyers fight for 100 seats</Link></p>
+            <p className="mt-5"><Link to="/rush" className="font-semibold underline">Watch a crowd fight for 100 seats</Link></p>
           </div>
           {next && map && (
             <Link to={`/events/${next.id}`} className="block rounded-md bg-white p-5 hover:outline-2 hover:outline-ink">

@@ -1,6 +1,6 @@
 # Deployment
 
-Nothing here has been deployed yet. You run every step yourself, in this order. The first time takes a few hours, mostly making accounts.
+This is the AWS setup. **For free hosting, use [RENDER.md](RENDER.md) instead.** Nothing here has been deployed yet. You run every step yourself, in this order. The first time takes a few hours, mostly making accounts.
 
 **Never paste a password or key into a chat, a file in this project, or GitHub.** `infra/set-secret.sh` asks for each one without showing it.
 
@@ -58,7 +58,7 @@ aws --version && gh --version && terraform version
 
 ## 2. GitHub
 
-Commit the project first and check that `git status` lists no `.env`. A public repository lets recruiters read it, and gives free build minutes.
+Commit the project first and check that `git status` lists no `.env`. A public repository lets anyone read it, and gives free build minutes.
 
 ```bash
 gh auth login

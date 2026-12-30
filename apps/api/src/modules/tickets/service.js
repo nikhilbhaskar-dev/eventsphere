@@ -39,22 +39,36 @@ async function readTickets(db, orderId) {
   return rows;
 }
 
-/** Issues the tickets, stores the PDF and emails it. Every step can be repeated. */
-export async function deliverOrder({ pool, storage, mailer, config }, orderId) {
-  if (!(await issueTickets(pool, orderId))) return 'not_confirmed';
-  const { rows } = await pool.query(
+/** @returns {Promise<{ order: object, tickets: object[], pdf: Buffer } | null>} null if no ticket is valid */
+async function makePdf(db, secret, orderId) {
+  const { rows } = await db.query(
     `SELECT u.email, u.name, e.title, e.venue, e.starts_at AS "startsAt"
      FROM orders o JOIN users u ON u.id = o.user_id JOIN events e ON e.id = o.event_id WHERE o.id = $1`,
     [orderId],
   );
   const order = rows[0];
-  const tickets = await readTickets(pool, orderId);
-  if (tickets.length === 0) return 'not_confirmed'; // cancelled a moment ago
+  const tickets = await readTickets(db, orderId);
+  if (tickets.length === 0) return null;
   const pdf = await createTicketPdf({
     ...order,
-    tickets: tickets.map((t) => ({ code: createTicketCode(t.id, config.ticketSecret), seat: seatName(t) })),
+    tickets: tickets.map((t) => ({ code: createTicketCode(t.id, secret), seat: seatName(t) })),
   });
-  await storage.put(fileKey(orderId), pdf);
+  return { order, tickets, pdf };
+}
+
+/**
+ * Issues the tickets, stores the PDF and emails it. Every step can be repeated.
+ * Without storage or a mailer, those steps are skipped: buyers still get their
+ * tickets on the website.
+ */
+export async function deliverOrder({ pool, storage, mailer, config }, orderId) {
+  if (!(await issueTickets(pool, orderId))) return 'not_confirmed';
+  if (!storage && !mailer) return 'delivered';
+  const made = await makePdf(pool, config.ticketSecret, orderId);
+  if (!made) return 'not_confirmed'; // cancelled a moment ago
+  const { order, tickets, pdf } = made;
+  if (storage) await storage.put(fileKey(orderId), pdf);
+  if (!mailer) return 'delivered';
   await sendOnce(pool, `order-confirmed:${orderId}`, () =>
     mailer.send({
       // An object, so a name can never add extra recipients.
@@ -140,8 +154,13 @@ export async function listTickets(db, { orderId, userId, secret }) {
   );
 }
 
-export async function downloadTickets(db, storage, { orderId, userId }) {
+export async function downloadTickets(db, storage, { orderId, userId, secret }) {
   await requireOwnOrder(db, orderId, userId);
+  if (!storage) {
+    const made = await makePdf(db, secret, orderId);
+    if (!made) throw notFound('Ticket');
+    return { data: made.pdf };
+  }
   if ((await readTickets(db, orderId)).length === 0) throw notFound('Ticket');
   const file = await storage.download(fileKey(orderId), 'eventsphere-tickets.pdf');
   if (!file) throw notFound('Ticket');

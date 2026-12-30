@@ -4,9 +4,31 @@ export class RequestError extends Error {
     super(message ?? 'EventSphere is not responding. Check your connection and try again.');
     this.code = code;
     this.status = status;
+    this.isNoAnswer = code === undefined; // our API always sends a code
     // Validation errors send a list of fields. Other errors may send an object.
     this.details = details;
     this.fields = Object.fromEntries((Array.isArray(details) ? details : []).map((d) => [d.path, d.message]));
+  }
+}
+
+const WAKE_MS = 100_000;
+const RETRY_MS = 3000;
+
+/**
+ * Loads data, and waits for a sleeping server. Free hosting stops the server when
+ * nobody visits, and starting it again takes about a minute. Until then the answer
+ * is missing or is not ours. A real answer, even an error, ends the wait at once.
+ */
+export async function apiWhenAwake(path, { signal } = {}) {
+  const giveUpAt = Date.now() + WAKE_MS;
+  for (;;) {
+    try {
+      return await api(path, { signal });
+    } catch (err) {
+      if (signal?.aborted || !err.isNoAnswer || Date.now() > giveUpAt) throw err;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+      signal?.throwIfAborted();
+    }
   }
 }
 
@@ -20,7 +42,7 @@ export async function apiOnce(path, { body = {}, queuePass } = {}) {
     try {
       return await api(path, { method: 'POST', body, idempotencyKey, queuePass });
     } catch (err) {
-      const worthRetrying = !err.status || err.status >= 500;
+      const worthRetrying = err.isNoAnswer || err.status >= 500;
       if (!worthRetrying || attempt === 3) throw err;
       await new Promise((resolve) => setTimeout(resolve, attempt * 700));
     }

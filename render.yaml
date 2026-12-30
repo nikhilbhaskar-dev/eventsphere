@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# The API and background work as one free service. RENDER.md has the steps.
+services:
+  - type: web
+    name: eventsphere-api
+    runtime: node
+    plan: free
+    region: singapore # near India. Neon and Upstash must use the same one
+    branch: main
+    autoDeployTrigger: 'off' # you decide when: Manual Deploy > Deploy latest commit
+    healthCheckPath: /api/v1/health
+    # New tables first, then demo events that are missing. Both are safe to repeat.
+    buildCommand: npm ci --omit=dev && npm run db:migrate && node apps/api/scripts/seed.js --live
+    startCommand: node apps/worker/src/single.js
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: RUN_MODE, value: single }
+      - { key: TRUST_PROXY_HOPS, value: '1' }
+      - { key: PAYMENT_PROVIDER, value: razorpay }
+      - { key: SEED_PASSWORD, value: local-demo-password } # public on purpose, it is in the README
+      # Render makes these up. Two of them are copied to Vercel and Razorpay.
+      - { key: TICKET_SIGNING_SECRET, generateValue: true }
+      - { key: PROXY_SECRET, generateValue: true }
+      - { key: RAZORPAY_WEBHOOK_SECRET, generateValue: true }
+      # Render asks you for these.
+      - { key: WEB_ORIGIN, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }

@@ -4,7 +4,7 @@ import { requireUser } from '../../middleware/auth.js';
 import { parse, parseId } from '../../validate.js';
 import { checkIn, downloadTickets, listGateEvents, listTickets } from './service.js';
 
-export function ticketRoutes({ pool, config, storage }) {
+export function ticketRoutes({ pool, config, storage, limit }) {
   const router = Router();
   const secret = config.ticketSecret;
 
@@ -14,8 +14,9 @@ export function ticketRoutes({ pool, config, storage }) {
   });
 
   router.get('/orders/:id/tickets.pdf', requireUser(), async (req, res) => {
+    await limit('pdf:user', req.user.id, config.rateLimits.pdfPerUser); // making a PDF is slow work
     const orderId = parseId(req.params.id, 'Order');
-    const file = await downloadTickets(pool, storage, { orderId, userId: req.user.id });
+    const file = await downloadTickets(pool, storage, { orderId, userId: req.user.id, secret });
     res.set('Cache-Control', 'private, no-store');
     if (file.url) return res.redirect(303, file.url);
     res.attachment('eventsphere-tickets.pdf').type('application/pdf').send(file.data);

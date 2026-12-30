@@ -57,7 +57,7 @@ function createMemoryOutputs() {
 const relaxed = { limit: 10_000, windowSeconds: 60 };
 
 /** Starts a real server on a free port for one test file. */
-export function useApi({ rateLimits = {}, redis = null, connections, settings = {} } = {}) {
+export function useApi({ rateLimits = {}, redis = null, connections, settings = {}, storage } = {}) {
   const ctx = { provider: createFakeProvider(), queue: createMemoryQueue(), ...createMemoryOutputs() };
   const url = new URL(TEST_DATABASE_URL);
   const name = url.pathname.slice(1).replace(/_test$/, `_${randomBytes(4).toString('hex')}_test`);
@@ -76,7 +76,7 @@ export function useApi({ rateLimits = {}, redis = null, connections, settings = 
     Object.assign(config, settings);
     ctx.pool = createPool(url.href, { max: connections });
     ctx.config = config;
-    const app = createApp({ pool: ctx.pool, redis, config, provider: ctx.provider, storage: ctx.storage });
+    const app = createApp({ pool: ctx.pool, redis, config, provider: ctx.provider, storage: storage === undefined ? ctx.storage : storage });
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', resolve);
     });

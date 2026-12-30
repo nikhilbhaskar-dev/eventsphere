@@ -1,4 +1,3 @@
-import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 
 const PAGE = { size: 'A5', margin: 40 };
@@ -14,6 +13,7 @@ export const formatEventTime = (date) => `${dateTime.format(new Date(date))} IST
  * @returns {Promise<Buffer>}
  */
 export async function createTicketPdf({ title, venue, startsAt, tickets }) {
+  const { default: PDFDocument } = await import('pdfkit'); // slow to load, so not at startup
   const doc = new PDFDocument({ ...PAGE, autoFirstPage: false, info: { Title: `Tickets for ${title}` } });
   const chunks = [];
   const done = new Promise((resolve, reject) => {

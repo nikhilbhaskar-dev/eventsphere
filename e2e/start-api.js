@@ -37,5 +37,9 @@ Object.assign(process.env, {
   SEED_PASSWORD: 'e2e-local-password',
 });
 await import('../apps/api/scripts/seed.js');
-await import('../apps/api/src/server.js');
-await import('../apps/worker/src/local.js');
+if (process.env.RUN_MODE === 'single') {
+  await import('../apps/worker/src/single.js');
+} else {
+  await import('../apps/api/src/server.js');
+  await import('../apps/worker/src/local.js');
+}

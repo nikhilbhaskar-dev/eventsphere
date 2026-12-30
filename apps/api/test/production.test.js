@@ -1,12 +1,21 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createClient } from 'redis';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../src/config.js';
 import { loadSecrets } from '../src/secrets.js';
-import { useApi } from './helpers.js';
+import { ORIGIN, uniqueEmail, useApi } from './helpers.js';
+import { TEST_REDIS_URL } from './test-database.js';
 
 const SECRET = 'a-secret-that-only-vercel-knows-123456';
-const api = useApi({ settings: { proxySecret: SECRET } });
+const redis = createClient({ url: TEST_REDIS_URL });
+beforeAll(() => redis.connect());
+afterAll(() => redis.close());
+const api = useApi({
+  settings: { proxySecret: SECRET, trustProxyHops: 1 },
+  rateLimits: { loginPerIp: { limit: 2, windowSeconds: 60 } },
+  redis,
+});
 
 describe('only the website may call the API', () => {
   const get = (path, headers) => fetch(`${api.url}${path}`, { headers });
@@ -15,6 +24,19 @@ describe('only the website may call the API', () => {
     expect((await get('/events')).status).toBe(403);
     expect((await get('/events', { 'x-origin-secret': `${SECRET}x` })).status).toBe(403);
     expect((await get('/events', { 'x-origin-secret': SECRET })).status).toBe(200);
+  });
+
+  it('counts visitors by the address Vercel saw, however many proxies follow', async () => {
+    const run = (visitor) => fetch(`${api.url}/auth/login`, {
+      method: 'POST',
+      headers: {
+        origin: ORIGIN, 'content-type': 'application/json', 'x-origin-secret': SECRET,
+        'x-vercel-forwarded-for': visitor, 'x-forwarded-for': `${visitor}, 10.0.0.1, 10.0.0.2`,
+      },
+      body: JSON.stringify({ email: uniqueEmail(), password: 'wrong password 1' }),
+    }).then((r) => r.status);
+    expect([await run('203.0.113.1'), await run('203.0.113.1'), await run('203.0.113.1')]).toEqual([401, 401, 429]);
+    expect(await run('203.0.113.2')).toBe(401);
   });
 
   it('refuses a direct webhook too, but answers uptime checks', async () => {
@@ -35,6 +57,13 @@ describe('production settings', () => {
     for (const name of ['PROXY_SECRET', 'TICKETS_BUCKET', 'QUEUE_URL', 'SMTP_URL', 'RAZORPAY_WEBHOOK_SECRET']) {
       expect(() => loadConfig({ ...good, [name]: undefined })).toThrow(name);
     }
+  });
+
+  it('needs no AWS or email in one process, but still the secrets', () => {
+    const single = { ...good, RUN_MODE: 'single', TICKETS_BUCKET: undefined, QUEUE_URL: undefined, SMTP_URL: undefined };
+    expect(loadConfig(single)).toMatchObject({ isSingleProcess: true });
+    expect(() => loadConfig({ ...single, PROXY_SECRET: undefined })).toThrow('PROXY_SECRET');
+    expect(() => loadConfig({ ...single, PAYMENT_PROVIDER: 'fake' })).toThrow('PAYMENT_PROVIDER');
   });
 });
 

@@ -1,6 +1,6 @@
 # EventSphere design (milestone 1)
 
-*Every seat sold once.* Approved 31 December 2026. All 9 milestones are built, but nothing is deployed yet. Steps and cost are in [DEPLOYMENT.md](../DEPLOYMENT.md). Measurements are in [load-tests](../load-tests/README.md).
+*Every seat sold once.* Approved 31 December 2026. All 9 milestones are built, but nothing is deployed yet. This describes the AWS setup, with steps and cost in [DEPLOYMENT.md](../DEPLOYMENT.md). Free hosting runs the API and worker as one process, with a `jobs` table in place of SQS: [RENDER.md](../RENDER.md). Measurements are in [load-tests](../load-tests/README.md).
 
 ## 1. The main idea
 
@@ -97,6 +97,7 @@ It is on a different table from the seat state on purpose. A bug could overwrite
 |---|---|---|
 | `tickets` | order_id, seat_id, event_id, status, checked_in_at, checked_in_by | Unique (order_id, seat_id). One `valid` ticket per seat, others are `void` |
 | `outbox` | topic, payload, delay_seconds, created_at, published_at | Written in the same transaction as the change it announces |
+| `jobs` | id (the outbox row), body, attempts, available_at | Free hosting only: the queue. Taking a job hides it, and it comes back if it was not finished |
 | `email_log` | dedupe_key, claimed_at, sent_at | Unique dedupe_key |
 | `demo_runs` | event_id, status, counters, result, updated_at | Only one row may be `running` |
 

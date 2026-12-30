@@ -1,5 +1,5 @@
 // The two entry points on AWS.
-import { loadSecrets } from '@eventsphere/api';
+import { loadSecrets } from '@eventsphere/api/aws';
 import { createDeps } from './deps.js';
 import { handleBatch } from './handlers.js';
 import { runMaintenance } from './maintenance.js';

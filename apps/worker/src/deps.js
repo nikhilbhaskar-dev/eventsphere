@@ -1,4 +1,5 @@
-import { createMailer, createPool, createProvider, createQueue, createStorage, loadConfig } from '@eventsphere/api';
+import { createPool, createProvider, loadConfig } from '@eventsphere/api';
+import { createMailer, createQueue, createStorage } from '@eventsphere/api/aws';
 
 /** Everything the handlers need, built from environment settings. */
 export function createDeps(env = process.env) {

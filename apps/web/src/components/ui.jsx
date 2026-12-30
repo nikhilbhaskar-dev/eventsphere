@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 export function Field({ label, error, hint, as: Tag = 'input', className = '', children, ...props }) {
   const id = useId();
@@ -27,11 +27,26 @@ export function ErrorNote({ error }) {
   return <p role="alert" className="rounded-md border border-alert px-4 py-3 text-alert">{error.message}</p>;
 }
 
+const SLOW_MS = 4000;
+
+function Waiting() {
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p role="status" className="max-w-prose text-ink-soft">
+      {isSlow ? 'Waking up the server. It sleeps when nobody visits, and needs about a minute to start. This page will load by itself.' : 'Loading'}
+    </p>
+  );
+}
+
 /** Shows the loading or error state of useApi until there is data. */
 export function Loading({ error }) {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
-      {error ? <ErrorNote error={error} /> : <p role="status" className="text-ink-soft">Loading</p>}
+      {error ? <ErrorNote error={error} /> : <Waiting />}
     </div>
   );
 }

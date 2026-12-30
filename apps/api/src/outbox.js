@@ -29,7 +29,7 @@ export async function enqueue(tx, topic, payloads, { delaySeconds = 0 } = {}) {
  * this at once without sending the same row. If we stop after sending but before
  * the commit, the message is sent again later: possibly twice, never lost.
  * @param {import('pg').Pool} pool
- * @param {{ send: (messages: { id: string, body: string, delaySeconds: number }[]) => Promise<string[]> }} queue
+ * @param {{ send: (messages: { id: string, body: string, delaySeconds: number }[], tx: object) => Promise<string[]> }} queue
  *   send returns the IDs the queue accepted
  * @returns {Promise<number>} how many were sent
  */
@@ -49,6 +49,7 @@ export async function relayOutbox(pool, queue) {
           body: JSON.stringify({ topic: r.topic, payload: r.payload }),
           delaySeconds: r.delaySeconds,
         })),
+        tx, // only the Postgres queue uses it
       );
       await tx.query('UPDATE outbox SET published_at = clock_timestamp() WHERE id = ANY($1::bigint[])', [accepted]);
       return { found: rows.length, sent: accepted.length };

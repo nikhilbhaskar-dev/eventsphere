@@ -11,9 +11,10 @@ const HOUR = 60 * 60 * 1000;
 test('a visitor starts a rush and sees that no seat was sold twice', async ({ page }) => {
   test.setTimeout(75_000);
   await page.goto('/');
-  await page.getByRole('link', { name: 'Watch 1,000 buyers fight for 100 seats' }).click();
+  await page.getByRole('link', { name: 'Watch a crowd fight for 100 seats' }).click();
   await page.getByRole('button', { name: 'Start the rush' }).click();
   await expect(page.getByRole('img', { name: /^Seat map: \d+ of 100 seats available/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^(1,000|200) buyers, 100 seats$/ })).toBeVisible();
   await page.waitForTimeout(3000);
   await shot(page, 'rush-live');
   await expect(page.getByRole('heading', { name: 'No seat was sold twice.' })).toBeVisible({ timeout: 60_000 });

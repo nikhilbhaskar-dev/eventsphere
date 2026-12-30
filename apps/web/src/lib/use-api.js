@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from './api.js';
+import { apiWhenAwake } from './api.js';
 
 /**
  * Loads data, and optionally reloads it every pollMs while the tab is visible.
@@ -17,7 +17,7 @@ export function useApi(path, { pollMs } = {}) {
     async function load() {
       if (!document.hidden) {
         try {
-          const data = await api(path, { signal: controller.signal });
+          const data = await apiWhenAwake(path, { signal: controller.signal });
           setResult({ path, data, error: null });
         } catch (error) {
           if (controller.signal.aborted) return;

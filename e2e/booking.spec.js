@@ -76,6 +76,17 @@ test('a lost reply does not hold the seats twice', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
 });
 
+test('a sleeping server wakes up while the visitor waits', async ({ page }) => {
+  let asleep = true;
+  // What a free host answers until the server has started: a page that is not ours.
+  await page.route('**/api/v1/**', (route) => (asleep ? route.fulfill({ status: 503, contentType: 'text/html', body: '<p>Starting</p>' }) : route.continue()));
+  await page.goto('/');
+  await expect(page.getByText(/^Waking up the server/)).toBeVisible({ timeout: 8000 });
+  asleep = false;
+  await expect(page.getByRole('link', { name: /Convocation Hall/ })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText(/^Waking up the server/)).toBeHidden();
+});
+
 test('seats can be chosen with the keyboard alone', async ({ page }) => {
   await page.goto('/');
   await openEvent(page);

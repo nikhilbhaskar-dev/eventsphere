@@ -6,7 +6,7 @@ export function Tickets({ orderId }) {
   const { data } = useApi(`/orders/${orderId}/tickets`, { pollMs: 3000 });
   const count = data?.tickets.length ?? 0;
   if (count === 0) {
-    return <p role="status" className="mt-6 text-ink-soft">Your tickets are being made. They will appear here and in your email.</p>;
+    return <p role="status" className="mt-6 text-ink-soft">Your tickets are being made. They will appear here in a moment.</p>;
   }
   return (
     <section className="mt-8" aria-labelledby="tickets">

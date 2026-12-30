@@ -6,7 +6,7 @@
 
 *The built-in rush simulator: 1,000 simulated buyers, 100 seats, the real booking code. At the end it checks the database for double sales.*
 
-> **Status:** complete and tested locally. Not deployed yet, so there is no live link. Payments use Razorpay's test mode only, never real money.
+> **Status:** complete and tested locally. Going live on free hosting next ([RENDER.md](RENDER.md)), so there is no live link yet. Payments use Razorpay's test mode only, never real money.
 
 ## What it does
 
@@ -43,6 +43,8 @@ flowchart LR
   L --> E[Email]
   L -->|refunds| Z
 ```
+
+This is the AWS design, written in Terraform and rehearsed on a laptop, but not deployed. **The free setup is smaller:** the API and worker run as one process on Render, and jobs wait in a PostgreSQL table instead of SQS. The booking and payment code is the same, and the browser tests run both ways.
 
 Locally, Docker runs PostgreSQL, Redis, an SQS stand-in and a mail catcher, with the same application code.
 
@@ -134,7 +136,7 @@ npm run test:load   # about 2 minutes
 
 ## Known limits
 
-- **Not proven on real services yet.** Razorpay, AWS and Vercel are tested only with local stand-ins. [DEPLOYMENT.md](DEPLOYMENT.md) has every step, the cost and how to undo it.
+- **Not proven on real services yet.** Razorpay, Render, AWS and Vercel are tested only with local stand-ins. [RENDER.md](RENDER.md) is the free setup and its limits. [DEPLOYMENT.md](DEPLOYMENT.md) is the AWS one, with cost and undo steps.
 - **One API server.** If it stops, the site stops. Holds, sales and tickets are safe in PostgreSQL.
 - **One very popular event is the bottleneck.** Every booking for it takes turns on the same rows. That keeps it correct, and limits its speed.
 - **The seat map can be about 3 seconds old.** Holding a seat always checks the truth.
@@ -146,12 +148,12 @@ npm run test:load   # about 2 minutes
 
 ## Stack
 
-React, Vite, Tailwind, Node, Express, PostgreSQL, Redis, SQS, Razorpay (test mode), Docker, Terraform (AWS), GitHub Actions, Vitest, Playwright, k6.
+React, Vite, Tailwind, Node, Express, PostgreSQL, Redis, SQS, Razorpay (test mode), Docker, Render, Terraform (AWS), GitHub Actions, Vitest, Playwright, k6.
 
 | Folder | What is inside |
 |---|---|
 | `apps/web` | The website |
 | `apps/api` | The API, with one module each for booking, payments, tickets and so on |
-| `apps/worker` | Tickets, email and refunds. Runs locally or on Lambda |
+| `apps/worker` | Tickets, email and refunds. Runs on its own, on Lambda, or inside the API's process |
 | `packages/shared` | Validation rules and order states used by both sides |
 | `infra`, `load-tests`, `e2e` | Terraform, k6 tests, browser tests |

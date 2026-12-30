@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // split = API and worker apart, with SQS and S3. single = one process, needs only Postgres and Redis.
+  RUN_MODE: z.enum(['split', 'single']).default('split'),
   PORT: z.coerce.number().int().default(4000),
   WEB_ORIGIN: z.url(),
   DATABASE_URL: z.string().min(1),
@@ -18,7 +20,7 @@ const envSchema = z.object({
   QUEUE_URL: z.string().default('http://localhost:9324/000000000000/eventsphere'),
   QUEUE_ENDPOINT: z.string().optional(),
   TICKETS_BUCKET: z.string().optional(),
-  SMTP_URL: z.string().default('smtp://localhost:1025'),
+  SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default('EventSphere <tickets@eventsphere.test>'),
 }).superRefine((e, ctx) => {
   const fail = (name) => ctx.addIssue({ code: 'custom', path: [name], message: 'invalid' });
@@ -26,10 +28,12 @@ const envSchema = z.object({
   if (e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER !== 'razorpay') fail('PAYMENT_PROVIDER');
   if (e.NODE_ENV === 'production') {
     if (!e.PROXY_SECRET) fail('PROXY_SECRET');
+  }
+  if (e.NODE_ENV === 'production' && e.RUN_MODE === 'split') {
     if (!e.TICKETS_BUCKET) fail('TICKETS_BUCKET');
     // The defaults point at this machine.
     if (new URL(e.QUEUE_URL).hostname === 'localhost') fail('QUEUE_URL');
-    if (new URL(e.SMTP_URL).hostname === 'localhost') fail('SMTP_URL');
+    if (!e.SMTP_URL || new URL(e.SMTP_URL).hostname === 'localhost') fail('SMTP_URL');
   }
   if (e.PAYMENT_PROVIDER === 'razorpay') {
     // Test mode only: a live key stops the server from starting.
@@ -52,6 +56,7 @@ export function loadConfig(env = process.env) {
   const e = result.data;
   return {
     isProduction: e.NODE_ENV === 'production',
+    isSingleProcess: e.RUN_MODE === 'single',
     port: e.PORT,
     webOrigin: new URL(e.WEB_ORIGIN).origin,
     databaseUrl: e.DATABASE_URL,
@@ -66,7 +71,7 @@ export function loadConfig(env = process.env) {
       region: e.AWS_REGION,
       endpoint: e.QUEUE_ENDPOINT || (e.NODE_ENV === 'production' ? undefined : new URL(e.QUEUE_URL).origin),
     },
-    email: { smtpUrl: e.SMTP_URL, from: e.EMAIL_FROM },
+    email: { smtpUrl: e.SMTP_URL || 'smtp://localhost:1025', from: e.EMAIL_FROM },
     payments: {
       provider: e.PAYMENT_PROVIDER,
       razorpay: {
@@ -83,6 +88,7 @@ export function loadConfig(env = process.env) {
       holdPerUser: { limit: 30, windowSeconds: 60 },
       paymentPerUser: { limit: 30, windowSeconds: 60 },
       queuePerUser: { limit: 60, windowSeconds: 60 },
+      pdfPerUser: { limit: 20, windowSeconds: 60 },
       demoPerIp: { limit: 5, windowSeconds: 3600 },
       demoPerDay: { limit: 50, windowSeconds: 86_400 },
     },
@@ -94,6 +100,7 @@ export function loadConfig(env = process.env) {
       passMs: 5 * 60_000,
       absentMs: 3 * 60_000, // browsers slow down hidden tabs to about one request a minute
     },
-    demo: { buyers: 1000, arrivalMs: 4000, thinkMs: 5000, deadlineMs: 45_000 },
+    // A free server has a tenth of a CPU. Measured there: 1,000 buyers overwhelm it, 300 are fine.
+    demo: { buyers: 1000, arrivalMs: 4000, thinkMs: 5000, deadlineMs: 45_000, ...(e.RUN_MODE === 'single' && { buyers: 200, arrivalMs: 8000 }) },
   };
 }
