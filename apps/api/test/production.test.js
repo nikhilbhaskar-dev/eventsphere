@@ -66,6 +66,22 @@ describe('production settings', () => {
     expect(() => loadConfig({ ...single, PAYMENT_PROVIDER: 'fake' })).toThrow('PAYMENT_PROVIDER');
   });
 
+  it('refuses a badly pasted connection string without printing it', () => {
+    const wrong = {
+      REDIS_URL: ['redis-cli --tls -u redis://default:hunter2@host:6379', 'https://default:hunter2@host', '"rediss://default:hunter2@host"'],
+      DATABASE_URL: ["psql 'postgresql://u:hunter2@host/db'", "'postgresql://u:hunter2@host/db'", 'postgresql://u:hunter2@host/db -x', ''],
+    };
+    for (const [name, values] of Object.entries(wrong)) {
+      for (const value of values) {
+        let message;
+        try { loadConfig({ ...good, [name]: value }); } catch (err) { ({ message } = err); }
+        expect(message).toContain(name);
+        expect(message).not.toContain('hunter2');
+      }
+    }
+    expect(loadConfig({ ...good, REDIS_URL: 'rediss://default:x@host:6379', DATABASE_URL: 'postgresql://u:x@host/db?sslmode=require' })).toBeTruthy();
+  });
+
   it('takes pretend payments on a live site only when told twice', () => {
     const noKeys = { RAZORPAY_KEY_ID: undefined, RAZORPAY_KEY_SECRET: undefined, RAZORPAY_WEBHOOK_SECRET: undefined };
     const demo = { ...good, ...noKeys, PAYMENT_PROVIDER: undefined, ALLOW_PRETEND_PAYMENTS: 'true' };

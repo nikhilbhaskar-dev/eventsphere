@@ -101,7 +101,7 @@ describe('Razorpay signatures and events', () => {
 
 describe('payment settings', () => {
   const env = {
-    WEB_ORIGIN: 'http://x.test', DATABASE_URL: 'x', REDIS_URL: 'x', TICKET_SIGNING_SECRET: 'x'.repeat(32),
+    WEB_ORIGIN: 'http://x.test', DATABASE_URL: 'postgres://x', REDIS_URL: 'redis://x', TICKET_SIGNING_SECRET: 'x'.repeat(32),
     TICKETS_BUCKET: 'x', QUEUE_URL: 'https://sqs.example.test/1/x', SMTP_URL: 'smtp://mail.example.test',
     PROXY_SECRET: 'x'.repeat(32),
   };

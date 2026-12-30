@@ -1,13 +1,20 @@
 import { z } from 'zod';
 
+/**
+ * Accepts only a bare connection string. Libraries print a value they cannot read,
+ * password included, so a badly pasted one must never reach them.
+ */
+export const isConnectionString = (text, ...schemes) =>
+  schemes.some((s) => text.startsWith(`${s}://`)) && !/\s/.test(text) && URL.canParse(text);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // split = API and worker apart, with SQS and S3. single = one process, needs only Postgres and Redis.
   RUN_MODE: z.enum(['split', 'single']).default('split'),
   PORT: z.coerce.number().int().default(4000),
   WEB_ORIGIN: z.url(),
-  DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().optional(),
+  DATABASE_URL: z.string().refine((s) => isConnectionString(s, 'postgres', 'postgresql')),
+  REDIS_URL: z.string().refine((s) => isConnectionString(s, 'redis', 'rediss')).optional(),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   PROXY_SECRET: z.string().min(32).optional(),
   PAYMENT_PROVIDER: z.enum(['fake', 'razorpay']).default('fake'),

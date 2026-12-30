@@ -28,7 +28,7 @@ On https://neon.com, create a project in **AWS Singapore** with **Postgres 18**.
 
 ## 3. Upstash: Redis
 
-On https://upstash.com, create a Redis database in **AWS Singapore**, free plan, eviction off. Keep the string that starts with `rediss://` (two s).
+On https://upstash.com, create a Redis database in **AWS Singapore**, free plan, eviction off. Keep only the address that starts with `rediss://` (two s). If Upstash shows a command, such as `redis-cli --tls -u redis://...`, copy just the part from `redis://` on and change `redis` to `rediss`.
 
 ## 4. Render: the API
 

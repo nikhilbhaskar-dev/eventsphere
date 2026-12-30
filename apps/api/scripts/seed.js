@@ -5,6 +5,7 @@
 // can use them. The main events then belong to an account nobody can sign in to, and
 // the demo organizer owns only a practice event. DEPLOYMENT.md has the command.
 import { randomBytes } from 'node:crypto';
+import { isConnectionString } from '../src/config.js';
 import { createPool } from '../src/db.js';
 import { createUser } from '../src/modules/auth/service.js';
 import { createEvent, publishEvent, replaceSeatMap } from '../src/modules/events/service.js';
@@ -13,6 +14,7 @@ const live = process.argv.includes('--live');
 const url = process.env.DATABASE_URL;
 const password = process.env.SEED_PASSWORD;
 if (!url || !password) throw new Error('Set DATABASE_URL and SEED_PASSWORD. See .env.example');
+if (!isConnectionString(url, 'postgres', 'postgresql')) throw new Error('DATABASE_URL is not a plain postgresql:// address');
 if (!live && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
   throw new Error('Refusing to seed a database that is not on this machine without --live');
 }
