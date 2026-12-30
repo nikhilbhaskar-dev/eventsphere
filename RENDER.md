@@ -50,12 +50,14 @@ In Vercel, open **Settings > Environment Variables** and add two, for **Producti
 
 | Name | Value |
 |---|---|
-| `API_ORIGIN` | The address from step 4, without a `/` at the end |
+| `API_ORIGIN` | The address from step 4, with `https://` and without a `/` at the end |
 | `PROXY_SECRET` | Copy it from Render: the service's **Environment** page |
 
 Then open **Deployments**, and in the newest one's menu choose **Redeploy**.
 
 **Expect:** the website lists *Monsoon Strings*.
+
+**Stuck on "Waking up the server"?** Open the website's address followed by `/api/v1/health`. It should show `{"status":"ok"}`. If the home page appears instead, Vercel has no usable `API_ORIGIN`: check its name, its `https://`, that it is set for Production, and that you redeployed afterwards.
 
 ## 6. Check it works
 

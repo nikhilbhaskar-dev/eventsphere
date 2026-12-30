@@ -8,8 +8,8 @@ const hash = (text) => createHash('sha256').update(text).digest();
  * header to every request it forwards. Without this, anyone could call the server
  * directly and invent the visitor's IP address, which the rate limits rely on.
  *
- * Vercel writes the visitor's address itself. Hosts add their own proxies to
- * X-Forwarded-For, so use Vercel's copy instead of counting them.
+ * Vercel replaces X-Forwarded-For with the visitor's address. Every proxy after it
+ * adds one more to the end, so the first is the visitor, however many follow.
  * @param {string | undefined} secret nothing is checked without one (local development)
  */
 export function requireProxy(secret) {
@@ -20,8 +20,8 @@ export function requireProxy(secret) {
     if (!timingSafeEqual(hash(req.get('x-origin-secret') ?? ''), expected)) {
       throw new ApiError(403, 'NOT_FROM_WEBSITE', 'Use the EventSphere website');
     }
-    const visitor = req.get('x-vercel-forwarded-for');
-    if (visitor) req.headers['x-forwarded-for'] = visitor;
+    const [visitor] = (req.get('x-forwarded-for') ?? '').split(',');
+    if (visitor) req.headers['x-forwarded-for'] = visitor.trim();
     next();
   };
 }

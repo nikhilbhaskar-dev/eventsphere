@@ -31,7 +31,7 @@ describe('only the website may call the API', () => {
       method: 'POST',
       headers: {
         origin: ORIGIN, 'content-type': 'application/json', 'x-origin-secret': SECRET,
-        'x-vercel-forwarded-for': visitor, 'x-forwarded-for': `${visitor}, 10.0.0.1, 10.0.0.2`,
+        'x-forwarded-for': `${visitor}, 10.0.0.1, 10.0.0.2`,
       },
       body: JSON.stringify({ email: uniqueEmail(), password: 'wrong password 1' }),
     }).then((r) => r.status);
