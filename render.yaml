@@ -16,15 +16,14 @@ services:
       - { key: NODE_ENV, value: production }
       - { key: RUN_MODE, value: single }
       - { key: TRUST_PROXY_HOPS, value: '1' }
-      - { key: PAYMENT_PROVIDER, value: razorpay }
+      # Pretend payments. RENDER.md says how to switch to Razorpay's test mode.
+      - { key: PAYMENT_PROVIDER, value: fake }
+      - { key: ALLOW_PRETEND_PAYMENTS, value: 'true' }
       - { key: SEED_PASSWORD, value: local-demo-password } # public on purpose, it is in the README
-      # Render makes these up. Two of them are copied to Vercel and Razorpay.
+      # Render makes these up. PROXY_SECRET is copied to Vercel.
       - { key: TICKET_SIGNING_SECRET, generateValue: true }
       - { key: PROXY_SECRET, generateValue: true }
-      - { key: RAZORPAY_WEBHOOK_SECRET, generateValue: true }
       # Render asks you for these.
       - { key: WEB_ORIGIN, sync: false }
       - { key: DATABASE_URL, sync: false }
       - { key: REDIS_URL, sync: false }
-      - { key: RAZORPAY_KEY_ID, sync: false }
-      - { key: RAZORPAY_KEY_SECRET, sync: false }

@@ -50,7 +50,7 @@ export function paymentRoutes({ pool, config, provider, limit, wakeRelay }) {
     res.status(status).json(body);
   });
 
-  // The pretend payment window. Settings make sure this never exists in production.
+  // The pretend payment window. A live site has it only if ALLOW_PRETEND_PAYMENTS says so.
   if (provider.name === 'fake') {
     router.post('/fake-payments', requireUser(), async (req, res) => {
       const { orderId } = parse(z.strictObject({ orderId: idSchema }), req.body);

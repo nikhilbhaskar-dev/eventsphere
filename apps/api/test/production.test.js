@@ -65,6 +65,14 @@ describe('production settings', () => {
     expect(() => loadConfig({ ...single, PROXY_SECRET: undefined })).toThrow('PROXY_SECRET');
     expect(() => loadConfig({ ...single, PAYMENT_PROVIDER: 'fake' })).toThrow('PAYMENT_PROVIDER');
   });
+
+  it('takes pretend payments on a live site only when told twice', () => {
+    const noKeys = { RAZORPAY_KEY_ID: undefined, RAZORPAY_KEY_SECRET: undefined, RAZORPAY_WEBHOOK_SECRET: undefined };
+    const demo = { ...good, ...noKeys, PAYMENT_PROVIDER: undefined, ALLOW_PRETEND_PAYMENTS: 'true' };
+    expect(loadConfig(demo).payments.provider).toBe('fake');
+    expect(() => loadConfig({ ...demo, ALLOW_PRETEND_PAYMENTS: undefined })).toThrow('PAYMENT_PROVIDER');
+    expect(() => loadConfig({ ...demo, ALLOW_PRETEND_PAYMENTS: 'false' })).toThrow('PAYMENT_PROVIDER');
+  });
 });
 
 describe('secrets from Parameter Store', () => {

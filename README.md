@@ -6,7 +6,7 @@
 
 *The built-in rush simulator: 1,000 simulated buyers, 100 seats, the real booking code. At the end it checks the database for double sales.*
 
-> **Status:** complete and tested locally. Going live on free hosting next ([RENDER.md](RENDER.md)), so there is no live link yet. Payments use Razorpay's test mode only, never real money.
+> **Status:** complete and tested locally. Going live on free hosting next ([RENDER.md](RENDER.md)), so there is no live link yet. Payments are pretend or use Razorpay's test mode, never real money.
 
 ## What it does
 

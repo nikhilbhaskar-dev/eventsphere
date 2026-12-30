@@ -11,6 +11,7 @@ const envSchema = z.object({
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   PROXY_SECRET: z.string().min(32).optional(),
   PAYMENT_PROVIDER: z.enum(['fake', 'razorpay']).default('fake'),
+  ALLOW_PRETEND_PAYMENTS: z.enum(['true', 'false']).default('false'),
   // An empty line in .env means "not set".
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
@@ -24,8 +25,9 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default('EventSphere <tickets@eventsphere.test>'),
 }).superRefine((e, ctx) => {
   const fail = (name) => ctx.addIssue({ code: 'custom', path: [name], message: 'invalid' });
-  // The fake provider accepts pretend money, so it must never run in production.
-  if (e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER !== 'razorpay') fail('PAYMENT_PROVIDER');
+  // The fake provider hands out seats for pretend money. A live site must ask for
+  // it in a second setting, so that forgetting the first one cannot turn it on.
+  if (e.NODE_ENV === 'production' && e.PAYMENT_PROVIDER === 'fake' && e.ALLOW_PRETEND_PAYMENTS !== 'true') fail('PAYMENT_PROVIDER');
   if (e.NODE_ENV === 'production') {
     if (!e.PROXY_SECRET) fail('PROXY_SECRET');
   }
