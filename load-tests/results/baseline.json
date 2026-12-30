@@ -1,0 +1,243 @@
+{
+  "at": "2026-12-30T20:08:04.733Z",
+  "machine": "Apple M2",
+  "load": 5.861328125,
+  "k6": "grafana/k6:1.4.0",
+  "vus": 50,
+  "median": {
+    "map": {
+      "requests": 5745,
+      "perSecond": 712.4,
+      "p50": 69,
+      "p95": 77.4,
+      "p99": 93.6,
+      "max": 117.4,
+      "unexpectedPercent": 0,
+      "won": 0,
+      "kbPerReply": 137.3,
+      "cpuPercent": 98,
+      "eventLoopPercent": 97,
+      "waitingForConnection": 77
+    },
+    "line": {
+      "requests": 55045,
+      "perSecond": 6875.6,
+      "p50": 6.9,
+      "p95": 9.8,
+      "p99": 12.8,
+      "max": 22.3,
+      "unexpectedPercent": 0,
+      "won": 0,
+      "kbPerReply": 0.3,
+      "cpuPercent": 79,
+      "eventLoopPercent": 85,
+      "waitingForConnection": 37
+    },
+    "book": {
+      "requests": 5000,
+      "perSecond": 1043.5,
+      "p50": 43.6,
+      "p95": 58.7,
+      "p99": 75.8,
+      "max": 101.9,
+      "unexpectedPercent": 0,
+      "won": 5000,
+      "kbPerReply": 0.4,
+      "cpuPercent": 53,
+      "eventLoopPercent": 60,
+      "waitingForConnection": 40
+    },
+    "fight": {
+      "requests": 5000,
+      "perSecond": 4594.2,
+      "p50": 9.9,
+      "p95": 15.8,
+      "p99": 27.9,
+      "max": 49.5,
+      "unexpectedPercent": 0,
+      "won": 10,
+      "kbPerReply": 0.4,
+      "cpuPercent": 63,
+      "eventLoopPercent": 69,
+      "waitingForConnection": 40
+    }
+  },
+  "runs": {
+    "map": [
+      {
+        "requests": 5745,
+        "perSecond": 712.3772866233035,
+        "p50": 69.00032,
+        "p95": 77.4375574,
+        "p99": 93.62824708,
+        "max": 117.357161,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 136.2763671875,
+        "cpuPercent": 101,
+        "eventLoopPercent": 97,
+        "waitingForConnection": 74
+      },
+      {
+        "requests": 5596,
+        "perSecond": 693.8031278799812,
+        "p50": 69.1354825,
+        "p95": 87.77237674999998,
+        "p99": 122.78746709999999,
+        "max": 181.366022,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 137.2529296875,
+        "cpuPercent": 95,
+        "eventLoopPercent": 97,
+        "waitingForConnection": 78
+      },
+      {
+        "requests": 5873,
+        "perSecond": 728.2699048680939,
+        "p50": 67.498922,
+        "p95": 76.68186039999999,
+        "p99": 85.95242476,
+        "max": 98.861205,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 137.2529296875,
+        "cpuPercent": 98,
+        "eventLoopPercent": 94,
+        "waitingForConnection": 77
+      }
+    ],
+    "line": [
+      {
+        "requests": 55220,
+        "perSecond": 6898.97486616988,
+        "p50": 6.8997645,
+        "p95": 9.7327684,
+        "p99": 12.53747121,
+        "max": 22.280239,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 0.3025772089200018,
+        "cpuPercent": 79,
+        "eventLoopPercent": 85,
+        "waitingForConnection": 39
+      },
+      {
+        "requests": 55045,
+        "perSecond": 6875.569185132758,
+        "p50": 6.907577,
+        "p95": 9.7699492,
+        "p99": 12.772096999999999,
+        "max": 22.326946,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 0.30258116228767373,
+        "cpuPercent": 76,
+        "eventLoopPercent": 83,
+        "waitingForConnection": 37
+      },
+      {
+        "requests": 54153,
+        "perSecond": 6765.303707840901,
+        "p50": 6.990661,
+        "p95": 10.0938176,
+        "p99": 13.61888436,
+        "max": 23.862288,
+        "unexpectedPercent": 0,
+        "won": 0,
+        "kbPerReply": 0.30256374300592764,
+        "cpuPercent": 79,
+        "eventLoopPercent": 86,
+        "waitingForConnection": 37
+      }
+    ],
+    "book": [
+      {
+        "requests": 5000,
+        "perSecond": 1126.353798759249,
+        "p50": 42.606151,
+        "p95": 54.8218913,
+        "p99": 74.83358342999999,
+        "max": 101.909219,
+        "unexpectedPercent": 0,
+        "won": 5000,
+        "kbPerReply": 0.42431640625,
+        "cpuPercent": 55,
+        "eventLoopPercent": 65,
+        "waitingForConnection": 40
+      },
+      {
+        "requests": 5000,
+        "perSecond": 1043.3587589484946,
+        "p50": 45.583791500000004,
+        "p95": 63.78883255,
+        "p99": 75.84985558,
+        "max": 90.047077,
+        "unexpectedPercent": 0,
+        "won": 5000,
+        "kbPerReply": 0.42431640625,
+        "cpuPercent": 53,
+        "eventLoopPercent": 60,
+        "waitingForConnection": 40
+      },
+      {
+        "requests": 5000,
+        "perSecond": 1043.4919427729653,
+        "p50": 43.5558035,
+        "p95": 58.676122799999995,
+        "p99": 151.86060801,
+        "max": 219.426274,
+        "unexpectedPercent": 0,
+        "won": 5000,
+        "kbPerReply": 0.42431640625,
+        "cpuPercent": 52,
+        "eventLoopPercent": 60,
+        "waitingForConnection": 40
+      }
+    ],
+    "fight": [
+      {
+        "requests": 5000,
+        "perSecond": 4688.433811478723,
+        "p50": 9.606506,
+        "p95": 15.8088019,
+        "p99": 27.93161959999999,
+        "max": 52.783014,
+        "unexpectedPercent": 0,
+        "won": 10,
+        "kbPerReply": 0.3780234375,
+        "cpuPercent": 69,
+        "eventLoopPercent": 73,
+        "waitingForConnection": 40
+      },
+      {
+        "requests": 5000,
+        "perSecond": 4491.126522936736,
+        "p50": 10.1093635,
+        "p95": 15.307712099999998,
+        "p99": 29.53186842999999,
+        "max": 49.512666,
+        "unexpectedPercent": 0,
+        "won": 10,
+        "kbPerReply": 0.3780234375,
+        "cpuPercent": 63,
+        "eventLoopPercent": 68,
+        "waitingForConnection": 40
+      },
+      {
+        "requests": 5000,
+        "perSecond": 4594.2131340980395,
+        "p50": 9.916570499999999,
+        "p95": 15.922275849999991,
+        "p99": 25.29205066999999,
+        "max": 46.01919,
+        "unexpectedPercent": 0,
+        "won": 10,
+        "kbPerReply": 0.3780234375,
+        "cpuPercent": 62,
+        "eventLoopPercent": 69,
+        "waitingForConnection": 40
+      }
+    ]
+  }
+}

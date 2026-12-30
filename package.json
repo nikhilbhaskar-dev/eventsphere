@@ -1,0 +1,36 @@
+{
+  "name": "eventsphere",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @eventsphere/api",
+    "db:seed": "npm run seed -w @eventsphere/api",
+    "dev:api": "npm run dev -w @eventsphere/api",
+    "dev:web": "npm run dev -w @eventsphere/web",
+    "dev:worker": "npm run dev -w @eventsphere/worker",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:load": "node load-tests/run.js",
+    "build": "npm run build -w @eventsphere/web"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-sqs": "^3.1199.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "qrcode": "^1.5.4",
+    "vitest": "^5.1.2"
+  }
+}

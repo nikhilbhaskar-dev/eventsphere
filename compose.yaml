@@ -1,0 +1,37 @@
+# Local development only. Ports are bound to this machine, never the network.
+name: eventsphere
+services:
+  postgres:
+    image: postgres:18-alpine # same major version as Neon's default
+    environment:
+      POSTGRES_USER: eventsphere
+      POSTGRES_PASSWORD: local_only
+      POSTGRES_DB: eventsphere
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/local/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U eventsphere -d eventsphere_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  # Speaks the SQS protocol, so the same code runs here and on AWS.
+  queue:
+    image: softwaremill/elasticmq-native@sha256:e4580ab9ad1bd5cd37b4ba04911bc5ccc8cd2d9ab4de56ece65acee71c24e05c
+    ports: ["127.0.0.1:9324:9324"]
+    volumes: ["./infra/local/elasticmq.conf:/opt/elasticmq.conf:ro"]
+  # Catches every email. Read them at http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+volumes:
+  pgdata:

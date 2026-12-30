@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/familjen-grotesk';
+
+/* Printed cinema tickets: pink paper, bottle-green ink. */
+@theme {
+  --font-sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  --color-ink: #123c33;
+  --color-ink-soft: #48665f;
+  --color-ticket: #f7bccb;
+  --color-ticket-pale: #fdeef2;
+  --color-mist: #e3ebe7;
+  --color-alert: #a3182f;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-base text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-semibold text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .seat {
+    @apply cursor-pointer outline-none;
+  }
+  .seat[aria-disabled='true'] {
+    @apply cursor-default;
+  }
+  .seat:focus-visible .seat-focus {
+    stroke: var(--color-ink);
+  }
+  .button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-ink px-5 font-semibold text-white hover:bg-ink/90 disabled:cursor-default disabled:opacity-50;
+  }
+  .button-quiet {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-ink/30 px-4 font-semibold hover:border-ink disabled:cursor-default disabled:opacity-50;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-md border border-ink/40 bg-white px-3 py-2;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-alert;
+  }
+}

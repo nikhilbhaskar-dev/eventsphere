@@ -1,0 +1,20 @@
+{
+	# Clients send no name when they connect to an IP address, so Caddy needs a default.
+	default_sni ${api_host}
+}
+https://${api_host} {
+	tls {
+		issuer acme {
+			# The only kind of Let's Encrypt certificate allowed for IP addresses.
+			# It lasts about 6 days. Caddy renews it by itself.
+			profile shortlived
+		}
+	}
+	reverse_proxy api:4000 {
+		# Vercel's value: the visitor's real address. The API only accepts requests
+		# that carry Vercel's secret, so nobody else can invent this header.
+		header_up X-Forwarded-For {header.X-Forwarded-For}
+		# During a deploy the new version may need a moment.
+		lb_try_duration 5s
+	}
+}

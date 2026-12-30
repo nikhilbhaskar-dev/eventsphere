@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-30T20:09:47.964Z",
+  "machine": "Apple M2",
+  "load": 4.5517578125,
+  "k6": "grafana/k6:1.4.0",
+  "vus": 50,
+  "median": {
+    "sale": {
+      "requests": 7001,
+      "perSecond": 699.5,
+      "p50": 9,
+      "p95": 79.9,
+      "p99": 163,
+      "max": 234.6,
+      "holdP50": 37.3,
+      "holdP95": 176.4,
+      "neverSent": 0,
+      "unexpectedPercent": 0,
+      "won": 1000,
+      "kbPerReply": 114.8,
+      "cpuPercent": 89,
+      "eventLoopPercent": 88,
+      "waitingForConnection": 91
+    }
+  },
+  "runs": {
+    "sale": [
+      {
+        "requests": 7001,
+        "perSecond": 699.4799601887338,
+        "p50": 8.981754,
+        "p95": 79.946736,
+        "p99": 162.954863,
+        "max": 234.603558,
+        "holdP50": 37.31173,
+        "holdP95": 176.415598,
+        "neverSent": 0,
+        "unexpectedPercent": 0.014283673760891302,
+        "won": 1000,
+        "kbPerReply": 114.77552676626553,
+        "cpuPercent": 89,
+        "eventLoopPercent": 90,
+        "waitingForConnection": 91
+      },
+      {
+        "requests": 6967,
+        "perSecond": 682.8980540303783,
+        "p50": 9.437298,
+        "p95": 203.78256149999999,
+        "p99": 424.82124312,
+        "max": 495.023872,
+        "holdP50": 38.7935495,
+        "holdP95": 429.947892,
+        "neverSent": 34,
+        "unexpectedPercent": 0,
+        "won": 1000,
+        "kbPerReply": 114.7192931576988,
+        "cpuPercent": 89,
+        "eventLoopPercent": 88,
+        "waitingForConnection": 245
+      },
+      {
+        "requests": 7002,
+        "perSecond": 699.6182013516561,
+        "p50": 8.549127,
+        "p95": 72.90798879999997,
+        "p99": 119.51299991999998,
+        "max": 219.029938,
+        "holdP50": 36.201683,
+        "holdP95": 160.90752,
+        "neverSent": 0,
+        "unexpectedPercent": 0.014281633818908884,
+        "won": 1000,
+        "kbPerReply": 114.77681641740753,
+        "cpuPercent": 86,
+        "eventLoopPercent": 87,
+        "waitingForConnection": 88
+      }
+    ]
+  }
+}

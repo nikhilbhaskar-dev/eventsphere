@@ -1,0 +1,16 @@
+{
+  "name": "@eventsphere/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=../../.env --watch src/local.js"
+  },
+  "dependencies": {
+    "@eventsphere/api": "^0.1.0"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^5.0.0"
+  }
+}

@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars and fill in. No passwords go here.
+web_origin        = "https://YOUR-PROJECT.vercel.app"
+github_repository = "OWNER@123/REPOSITORY@456"
+alert_email       = "you@example.com"

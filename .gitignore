@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.data/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+playwright-report/
+test-results/
+build/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+.vercel/
+
+# Personal notes and editor settings, not for the public repository
+NOTES.md
+.claude/
